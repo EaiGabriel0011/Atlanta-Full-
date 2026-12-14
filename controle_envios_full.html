@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Envios Full</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--blue:#2457d6;--soft:#eaf0ff;--green:#12805c;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial, sans-serif}header{background:#111c32;color:white;padding:20px max(18px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;background:#315ee7;border-radius:12px;display:grid;place-items:center;font-weight:bold;font-size:21px}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:#c4cde0;font-size:13px}main{max-width:1200px;margin:24px auto;padding:0 18px 45px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn{border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer;font-size:13px}.primary{background:var(--blue);color:#fff}.secondary,.filebtn{background:#eef1f6;color:#263247}.danger{background:#fff0ee;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px}.stat{padding:15px}.stat span{font-size:13px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin:4px 0}.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel{padding:18px;margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px;color:#344054}input,select{width:100%;padding:10px;border:1px solid #d5dbe5;border-radius:8px;font:inherit;background:#fff}input:focus,select:focus{outline:2px solid #cbd8ff;border-color:var(--blue)}.full{grid-column:1/-1}.rowbtn{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}th{background:#fafbfc;color:var(--muted)}.tag{background:var(--soft);color:#244bb4;border-radius:20px;padding:4px 8px;font-size:12px;font-weight:bold}.palletgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.pallet{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fafbfc;min-height:75px}.pallet.used{background:#f1f5ff;border-color:#9bb4ff}.pallet b{display:block}.pallet small{color:var(--muted)}.pallet button{padding:5px 7px;margin-top:6px}.muted{color:var(--muted)}.empty{text-align:center;padding:22px;color:var(--muted)}.palletdetail{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}.palletdetail h3{margin:0 0 8px;font-size:15px}.photo{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}.photo img{width:145px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.reporthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.reportpallet{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;break-inside:avoid}.reportpallet h3{margin:0 0 8px}.reportpallet img{max-width:260px;max-height:190px;object-fit:contain;border-radius:8px;margin-top:10px}.progress{height:8px;background:#edf0f5;border-radius:8px;overflow:hidden;margin:9px 0}.progress>div{height:100%;background:var(--blue)}.notice{background:#fff8e8;color:#8a5a00;padding:10px;border-radius:8px;font-size:13px;margin-top:10px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){main{padding:0 10px 30px}.panel{padding:14px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.palletgrid{grid-template-columns:repeat(2,1fr)}header{padding:16px 12px}}@media print{header,.no-print,.formpanel,footer{display:none!important}body{background:#fff}.panel,.stat{border:0}.layout{display:block}main{margin:0;padding:0}.reportpallet{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">F</div><div><h1>Controle de Envios Full</h1><p>Separação, conferência e relatório por pallet</p></div></div><div class="actions no-print"><button class="secondary" id="backup">Baixar backup</button><label class="filebtn" for="restore" style="margin:0">Restaurar backup</label><input id="restore" type="file" accept="application/json" hidden><button class="secondary" onclick="window.print()">Imprimir relatório</button></div></header>
+<main>
+<div class="stats">
+ <div class="stat"><span>Pallets utilizados</span><strong id="used">0 / 28</strong><small class="muted">Limite máximo</small></div>
+ <div class="stat"><span>Produtos cadastrados</span><strong id="productCount">0</strong><small class="muted">Itens diferentes</small></div>
+ <div class="stat"><span>Unidades separadas</span><strong id="units">0</strong><small class="muted">Soma das quantidades</small></div>
+ <div class="stat"><span>Ocupação de pallets</span><strong id="occupancy">0%</strong><div class="progress"><div id="bar"></div></div></div>
+</div>
+<div class="layout">
+<section class="panel formpanel">
+ <h2>1. Cadastrar mercadoria em um pallet</h2>
+ <div class="formgrid">
+  <div class="full"><label for="product">Produto / descrição</label><input id="product" placeholder="Ex.: Camiseta básica preta M"></div>
+  <div><label for="sku">SKU / código (opcional)</label><input id="sku" placeholder="Ex.: CAM-PT-M"></div>
+  <div><label for="qty">Quantidade de unidades</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+  <div class="full"><label for="palletSelect">Pallet de destino</label><select id="palletSelect"></select></div>
+ </div>
+ <div class="rowbtn"><button class="primary" id="add">Adicionar produto</button><button class="secondary" id="newPallet">Criar próximo pallet</button></div>
+ <div class="notice">O sistema permite no máximo 28 pallets. Você pode adicionar vários produtos ao mesmo pallet.</div>
+</section>
+<section class="panel">
+ <h2>2. Resumo dos pallets</h2><div class="muted" style="font-size:13px;margin-bottom:12px">Selecione um pallet para conferir os itens e anexar a foto da montagem.</div>
+ <div class="palletgrid" id="palletGrid"></div>
+</section>
+</div>
+<section class="panel">
+ <div class="reporthead"><h2>3. Conferência do pallet selecionado</h2><span class="tag" id="selectedLabel">Pallet 01</span></div>
+ <div id="selectedContent"></div>
+</section>
+<section class="panel">
+ <div class="reporthead"><div><h2 style="margin-bottom:4px">4. Relatório final do envio</h2><div class="muted" style="font-size:13px">Produtos, quantidades e fotos de cada pallet utilizado.</div></div><div class="actions no-print"><button class="primary" id="printReport">Imprimir / Salvar PDF</button><button class="secondary" id="csv">Exportar CSV</button></div></div>
+ <div id="report"></div>
+</section>
+<footer>Controle de Envios Full • Os dados ficam salvos neste navegador. Faça backups para não perder as informações.</footer>
+</main>
+<script>
+const LIMIT=28, KEY='controleFull_v1';
+let state=load(), selected=state.pallets[0]?.id||1;
+function fresh(){return {pallets:[]}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getPallet(id){return state.pallets.find(p=>p.id===Number(id))}
+function total(p){return p.items.reduce((a,x)=>a+x.qty,0)}
+function ensurePallet(){if(!state.pallets.length){state.pallets.push({id:1,items:[],photo:''});selected=1} }
+function createPallet(){if(state.pallets.length>=LIMIT){alert('Limite máximo de 28 pallets atingido.');return}let id=1;while(getPallet(id))id++;state.pallets.push({id,items:[],photo:''});selected=id;save()}
+function render(){
+ ensurePallet();
+ document.getElementById('used').textContent=`${state.pallets.length} / ${LIMIT}`;
+ document.getElementById('productCount').textContent=state.pallets.reduce((n,p)=>n+p.items.length,0);
+ let units=state.pallets.reduce((n,p)=>n+total(p),0);document.getElementById('units').textContent=units;
+ let pct=Math.round(state.pallets.length/LIMIT*100);document.getElementById('occupancy').textContent=pct+'%';document.getElementById('bar').style.width=pct+'%';
+ let sel=document.getElementById('palletSelect');let prior=sel.value;sel.innerHTML=state.pallets.map(p=>`<option value="${p.id}">Pallet ${String(p.id).padStart(2,'0')} (${p.items.length} produtos / ${total(p)} un.)</option>`).join('');if(getPallet(selected))sel.value=selected;else selected=Number(sel.value||1);
+ document.getElementById('newPallet').disabled=state.pallets.length>=LIMIT;
+ document.getElementById('palletGrid').innerHTML=state.pallets.map(p=>`<div class="pallet ${p.id===selected?'used':''}"><b>Pallet ${String(p.id).padStart(2,'0')}</b><small>${p.items.length} produto(s) • ${total(p)} un.</small><br><button class="secondary" onclick="choose(${p.id})">Abrir / conferir</button></div>`).join('');
+ renderSelected();renderReport();
+}
+function choose(id){selected=id;render()}
+function renderSelected(){
+ const p=getPallet(selected);if(!p)return;
+ document.getElementById('selectedLabel').textContent='Pallet '+String(p.id).padStart(2,'0');
+ let rows=p.items.length?p.items.map((x,i)=>`<tr><td>${esc(x.name)}${x.sku?`<br><small class="muted">SKU: ${esc(x.sku)}</small>`:''}</td><td>${x.qty}</td><td><button class="danger no-print" onclick="removeItem(${p.id},${i})">Remover</button></td></tr>`).join(''):'<tr><td colspan="3" class="empty">Nenhum produto neste pallet.</td></tr>';
+ document.getElementById('selectedContent').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Quantidade</th><th class="no-print">Ação</th></tr></thead><tbody>${rows}</tbody></table></div><p><b>Total de unidades neste pallet: ${total(p)}</b></p><div class="photo no-print"><div style="flex:1;min-width:220px"><label>Foto do pallet ${String(p.id).padStart(2,'0')}</label><input type="file" accept="image/*" id="photoInput"><small class="muted">Escolha uma foto da montagem concluída. A imagem fica salva neste navegador.</small><div class="rowbtn"><button class="danger" onclick="clearPhoto(${p.id})" ${p.photo?'':'disabled'}>Remover foto</button><button class="danger" onclick="deletePallet(${p.id})" ${state.pallets.length===1?'disabled':''}>Excluir pallet</button></div></div>${p.photo?`<img src="${p.photo}" alt="Foto do pallet ${p.id}">`:''}</div>`;
+ document.getElementById('photoInput').addEventListener('change',e=>handlePhoto(p.id,e.target.files[0]));
+}
+function removeItem(pid,i){let p=getPallet(pid);p.items.splice(i,1);save()}
+function clearPhoto(pid){let p=getPallet(pid);p.photo='';save()}
+function deletePallet(pid){if(!confirm('Excluir este pallet e todos os produtos nele?'))return;state.pallets=state.pallets.filter(p=>p.id!==pid);selected=state.pallets[0]?.id||1;save()}
+function handlePhoto(pid,file){if(!file)return;if(!file.type.startsWith('image/')){alert('Selecione um arquivo de imagem.');return}let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let scale=Math.min(1,1200/img.width,1200/img.height);c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);getPallet(pid).photo=c.toDataURL('image/jpeg',.78);try{save()}catch(e){alert('Não foi possível salvar a foto. Tente uma imagem menor ou remova fotos antigas.')}};img.src=reader.result};reader.readAsDataURL(file)}
+document.getElementById('add').onclick=()=>{let name=document.getElementById('product').value.trim(),sku=document.getElementById('sku').value.trim(),qty=Number(document.getElementById('qty').value),pid=Number(document.getElementById('palletSelect').value);if(!name){alert('Informe o nome do produto.');return}if(!Number.isInteger(qty)||qty<1){alert('Informe uma quantidade válida.');return}let p=getPallet(pid);p.items.push({name,sku,qty});selected=pid;document.getElementById('product').value='';document.getElementById('sku').value='';document.getElementById('qty').value=1;save()};
+document.getElementById('newPallet').onclick=createPallet;
+document.getElementById('palletSelect').onchange=e=>{selected=Number(e.target.value);render()};
+function renderReport(){
+ let used=state.pallets.filter(p=>p.items.length||p.photo);
+ let html=used.length?`<p><b>${used.length} pallet(s) utilizado(s) • ${state.pallets.reduce((a,p)=>a+total(p),0)} unidades no total</b></p>`:'<div class="empty">Adicione produtos para gerar o relatório.</div>';
+ used.forEach(p=>{html+=`<div class="reportpallet"><h3>Pallet ${String(p.id).padStart(2,'0')} — ${total(p)} unidade(s)</h3>${p.items.length?`<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Quantidade</th></tr></thead><tbody>${p.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.sku||'—')}</td><td>${x.qty}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sem produtos cadastrados.</p>'}${p.photo?`<img src="${p.photo}" alt="Foto do pallet ${p.id}">`:'<p class="muted">Foto não anexada.</p>'}</div>`});
+ document.getElementById('report').innerHTML=html;
+}
+document.getElementById('printReport').onclick=()=>{document.querySelectorAll('.panel').forEach(x=>x.classList.add('printable'));window.print()};
+function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+document.getElementById('csv').onclick=()=>{let lines=[['Pallet','Produto','SKU','Quantidade','Foto anexada'].map(csvCell).join(';')];state.pallets.forEach(p=>p.items.forEach(x=>lines.push([`Pallet ${p.id}`,x.name,x.sku,x.qty,p.photo?'Sim':'Não'].map(csvCell).join(';'))));download('relatorio-envio-full.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
+document.getElementById('backup').onclick=()=>download('backup-controle-full.json',JSON.stringify(state),'application/json');
+document.getElementById('restore').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.pallets)||d.pallets.length>LIMIT)throw Error();state=d;selected=state.pallets[0]?.id||1;save();alert('Backup restaurado!')}catch(err){alert('Arquivo de backup inválido.')}};r.readAsText(f)};
+render();
+</script></body></html>
