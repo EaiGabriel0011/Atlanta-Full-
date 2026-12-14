@@ -1,0 +1,2 @@
+# Atlanta-Full-
+App mobile para controle de estoque e envios do full da shopee, meli e entre outros. O aplicativo ajuda o usuário a conferir e separar corretamente os protudos para que não ocorra erros.
